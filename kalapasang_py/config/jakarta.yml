@@ -1,0 +1,79 @@
+# Jakarta. All times UTC (WIB = UTC + 7). Relative paths: catalogs relative to config/, others to kalapasang_py/.
+name: jakarta
+runs_dir: EWS
+catalog: data_catalog_jakarta.yml
+catalog_global: data_catalog_global.yml
+base_model: base_model/jakarta
+sfincs_exe: sfincs_exe/sfincs.exe
+
+msl_egm2008: 1.12          # SKLP MSL in m EGM2008 (model datum)
+
+time:
+  spinup_hours: 12
+  forecast_hours: 72
+  filter_pad_hours: 72
+
+boundary:
+  points: titik_batas_jakarta
+  buffer_m: 12000
+  cutoff_hours: 36           # Butterworth order 4, filtfilt
+  order: 4
+  dt_minutes: 10
+
+download:
+  bbox: [105.8, -6.6, 108.0, -4.7]
+  wind_bbox: [106.0, -7.25, 107.75, -5.0]
+  wind_res: 0.25
+  wind_source: auto          # auto: ERA5 if older than 6 days, else GFS
+  retry:
+    tries: 3                 # attempts per source, then the run stops as gagal
+    wait_minutes: 5          # pause between attempts
+    timeout_minutes: 20      # an attempt that hangs longer counts as failed
+
+model:
+  tspinup: 21600
+  dthisout: 600
+  dtmapout: 3600
+  advection: 1
+  alpha: 0.5
+  baro: 0
+
+plot_points: [SKLP_Sunda_Kelapa, Muara_Baru, Muara_Angke, Marunda, Lepas_pantai]
+
+warning:
+  points_status: sementara
+  points_source: "sementara 22 Des 2026, m MSL. daratan efektif 0,57 = muka air maks harian terendah saat rob dilaporkan (Muara Angke 2 Des 2024; 12 kejadian, obs IOC Kolinamil Nov 2024 - Jul 2026); waspada dan siaga = daratan -/+ 0,10; awas 0,75 = muka air terendah saat rob meluas (13 Des 2024). Rincian: kalapasang_evaluasi/ambang_rob"
+  points:
+    SKLP_Sunda_Kelapa: {daratan: 0.57, waspada: 0.47, siaga: 0.67, awas: 0.75}
+    Muara_Baru: {daratan: 0.57, waspada: 0.47, siaga: 0.67, awas: 0.75}
+    Muara_Angke: {daratan: 0.57, waspada: 0.47, siaga: 0.67, awas: 0.75}
+    Marunda: {daratan: 0.57, waspada: 0.47, siaga: 0.67, awas: 0.75}
+  awas_area_km2: 1.0
+  min_depth_m: 0.05
+  map_res_m: 25
+
+cleanup:
+  keep_days: 10
+
+build:
+  crs: 32748
+  res: 800
+  rotated: true
+  region: domain_jakarta
+  open_boundary: batas_terbuka_jakarta
+  obs_points: titik_obs_jakarta
+  sea: laut_copdem
+  boundary_zmax: -3.0
+  coast_band: {buffer_m: 400, ref: teluk_jakarta, ref_buffer_m: 500, min_area_m2: 20000}
+  refinement:
+    - {ref: teluk_jakarta, buffer_m: 15000, add_bbox: [[106.35, -6.1, 106.9, -5.4]], level: 1}
+    - {ref: teluk_jakarta, buffer_m: 5000, level: 2}
+    - {ref: teluk_jakarta, buffer_m: 0, level: 3}
+    - {coast_band: true, level: 4}
+    - {bbox: [106.795, -6.130, 106.825, -6.095], level: 5}
+  elevation:
+    - {elevation: deltadtm_jakarta}
+    - {elevation: copdem_jakarta}
+    - {elevation: gebco2026_luas, offset_msl: true}
+  roughness: {lulc: esa_worldcover, reclass_table: esa_worldcover_mapping, manning_land: 0.04, manning_sea: 0.02}
+  subgrid_pixels: 4

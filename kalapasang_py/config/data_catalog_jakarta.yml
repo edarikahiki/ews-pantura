@@ -1,0 +1,130 @@
+meta:
+  version: v1.0.0
+  name: data_statis_ews
+  hydromt_version: '>1.0a,<2'
+  # Data statis khusus lokasi (potongan kecil, ikut folder kalapasang biar bisa dipindah ke server).
+  # root gak ditulis -> path relatif ke folder file ini, data ada di ../data_statis
+
+
+# ---------- elevasi dan landuse (buat bangun model dasar) ----------
+deltadtm_jakarta:
+  data_type: RasterDataset
+  uri: ../data_static/topobathy/deltadtm_jakarta.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: topography
+    crs: 4326
+    unit: m+EGM2008
+    paper_doi: 10.1038/s41597-024-03091-9
+  data_adapter:
+    rename:
+      deltadtm_jakarta: elevtn
+
+copdem_jakarta:
+  data_type: RasterDataset
+  uri: ../data_static/topobathy/copdem_jakarta.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: topography
+    crs: 4326
+    unit: m+EGM2008
+  data_adapter:
+    rename:
+      copdem_jakarta: elevtn
+
+gebco2026_luas:
+  data_type: RasterDataset
+  uri: ../data_static/topobathy/gebco2026_luas.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: bathymetry
+    crs: 4326
+    unit: m+MSL
+    notes: offset +1.12 (MSL -> EGM2008) dikasih waktu bangun model
+  data_adapter:
+    rename:
+      gebco2026_luas: elevtn
+
+esa_worldcover:
+  data_type: RasterDataset
+  uri: ../data_static/landuse/worldcover_jakarta.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: landuse
+    crs: 4326
+    nodata: 0
+  data_adapter:
+    rename:
+      esa_worldcover: lulc
+
+esa_worldcover_mapping:
+  data_type: DataFrame
+  uri: ../data_static/landuse/esa_worldcover_mapping.csv
+  driver:
+    name: pandas
+    options:
+      index_col: 0
+
+# ---------- geometri domain Jakarta ----------
+laut_copdem:
+  data_type: GeoDataFrame
+  uri: ../data_static/domain/laut_copdem.geojson
+  driver:
+    name: pyogrio
+  metadata:
+    category: topography
+    crs: 32748
+
+domain_jakarta:
+  data_type: GeoDataFrame
+  uri: ../data_static/domain/domain_luas.geojson
+  driver:
+    name: pyogrio
+
+teluk_jakarta:
+  data_type: GeoDataFrame
+  uri: ../data_static/domain/teluk_jakarta_coast.geojson
+  driver:
+    name: pyogrio
+
+batas_terbuka_jakarta:
+  data_type: GeoDataFrame
+  uri: ../data_static/domain/batas_terbuka_luas.geojson
+  driver:
+    name: pyogrio
+
+titik_obs_jakarta:
+  data_type: GeoDataFrame
+  uri: ../data_static/domain/titik_obs.geojson
+  driver:
+    name: pyogrio
+
+titik_batas_jakarta:
+  data_type: GeoDataFrame
+  uri: ../data_static/batas/bnd_points.geojson
+  driver:
+    name: pyogrio
+  metadata:
+    notes: 76 titik batas terbuka domain luas (tiap ~5 km), dipakai buat batas hibrid
+
+# ---------- data laut statis ----------
+fes2022b:
+  data_type: Dataset
+  uri: ../data_static/fes2022b/ocean_tide_20241025/*_fes2022.nc
+  driver:
+    name: dataset_xarray
+  metadata:
+    notes: atlas FES2022b dipotong 105.5-108.25 BT, 7-4.5 LS. Dibaca pyTMD (model FES2022), folder induk = root
+
+cmems_zos_ref:
+  data_type: RasterDataset
+  uri: ../data_static/cmems/zos_harian_ref.nc
+  driver:
+    name: raster_xarray
+  metadata:
+    crs: 4326
+    notes: zos CMEMS harian Nov 2024 - Okt 2026, rata-ratanya = MSL model CMEMS (acuan anomali)

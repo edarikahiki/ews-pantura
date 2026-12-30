@@ -1,0 +1,78 @@
+# Semarang. All times UTC (WIB = UTC + 7).
+name: semarang
+runs_dir: EWS
+catalog: data_catalog_semarang.yml
+catalog_global: data_catalog_global.yml
+base_model: base_model/semarang
+sfincs_exe: sfincs_exe/sfincs.exe
+
+msl_egm2008: 1.046         # BIG SMRG epoch 2021 (BM 0SMG) + EGM2008 undulation
+
+time:
+  spinup_hours: 12
+  forecast_hours: 72
+  filter_pad_hours: 72
+
+boundary:
+  points: titik_batas_semarang
+  buffer_m: 12000
+  cutoff_hours: 36
+  order: 4
+  dt_minutes: 10
+
+download:
+  bbox: [109.6, -7.3, 111.1, -6.1]
+  wind_bbox: [109.75, -7.25, 111.0, -6.25]
+  wind_res: 0.25
+  wind_source: auto
+  retry:
+    tries: 3                 # attempts per source, then the run stops as gagal
+    wait_minutes: 5          # pause between attempts
+    timeout_minutes: 20      # an attempt that hangs longer counts as failed
+
+model:
+  tspinup: 21600
+  dthisout: 600
+  dtmapout: 3600
+  advection: 1
+  alpha: 0.5
+  baro: 0
+
+plot_points: [SMRG_Tanjung_Emas, Tambak_Lorok, Pantai_Marina, Lepas_pantai]
+
+warning:
+  points_status: sementara
+  points_source: "sementara 22 Des 2026, m MSL. daratan efektif 0,53 = muka air saat rob Pelabuhan Tanjung Emas 17 Okt 2025 (ada hujan; obs IOC sema, datum sensor bergeser dan dikoreksi median 7 hari); waspada dan siaga = daratan -/+ 0,10; awas = daratan + 0,50 karena belum ada rob besar yang bukan tanggul jebol atau hujan. Rincian: kalapasang_evaluasi/ambang_rob"
+  points:
+    SMRG_Tanjung_Emas: {daratan: 0.53, waspada: 0.43, siaga: 0.63, awas: 1.03}
+    Tambak_Lorok: {daratan: 0.53, waspada: 0.43, siaga: 0.63, awas: 1.03}
+    Pantai_Marina: {daratan: 0.53, waspada: 0.43, siaga: 0.63, awas: 1.03}
+  awas_area_km2: 1.0
+  min_depth_m: 0.05
+  map_res_m: 25
+
+cleanup:
+  keep_days: 10
+
+build:
+  crs: 32749
+  res: 800
+  rotated: true
+  region: domain_semarang
+  open_boundary: batas_terbuka_semarang
+  obs_points: titik_obs_semarang
+  sea: laut_semarang
+  boundary_zmax: -3.0
+  coast_band: {buffer_m: 400, ref: area_fokus_semarang, ref_buffer_m: 500, min_area_m2: 20000}
+  refinement:
+    - {ref: area_fokus_semarang, buffer_m: 15000, level: 1}
+    - {ref: area_fokus_semarang, buffer_m: 5000, level: 2}
+    - {ref: area_fokus_semarang, buffer_m: 0, level: 3}
+    - {coast_band: true, level: 4}
+    - {bbox: [110.4, -6.955, 110.44, -6.935], level: 5}
+  elevation:
+    - {elevation: kolam_semarang}      # Tanjung Emas basin -7.5 m MSL (Boskalis 2018-2020, 7-12 m below LAT)
+    - {elevation: copdem_semarang}
+    - {elevation: gebco_semarang, offset_msl: true}
+  roughness: {lulc: esa_worldcover_semarang, reclass_table: esa_worldcover_mapping, manning_land: 0.04, manning_sea: 0.02}
+  subgrid_pixels: 4

@@ -1,0 +1,107 @@
+# Dibuat otomatis oleh lokasi_baru.py dari semarang.yml
+meta:
+  version: v1.0.0
+  name: data_statis_semarang
+  hydromt_version: '>1.0a,<2'
+copdem_semarang:
+  data_type: RasterDataset
+  uri: ../data_static/semarang/topobathy/copdem.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: topography
+    crs: 4326
+    unit: m+EGM2008
+  data_adapter:
+    rename:
+      copdem_semarang: elevtn
+gebco_semarang:
+  data_type: RasterDataset
+  uri: ../data_static/semarang/topobathy/gebco.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: bathymetry
+    crs: 4326
+    unit: m+MSL
+    notes: offset msl_egm2008 dikasih waktu bangun model
+  data_adapter:
+    rename:
+      gebco_semarang: elevtn
+esa_worldcover_semarang:
+  data_type: RasterDataset
+  uri: ../data_static/semarang/landuse/worldcover.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: landuse
+    crs: 4326
+    nodata: 0
+  data_adapter:
+    rename:
+      esa_worldcover_semarang: lulc
+esa_worldcover_mapping:
+  data_type: DataFrame
+  uri: ../data_static/landuse/esa_worldcover_mapping.csv
+  driver:
+    name: pandas
+    options:
+      index_col: 0
+laut_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/domain/laut.geojson
+  driver:
+    name: pyogrio
+domain_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/domain/domain.geojson
+  driver:
+    name: pyogrio
+area_fokus_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/domain/area_fokus.geojson
+  driver:
+    name: pyogrio
+batas_terbuka_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/domain/batas_terbuka.geojson
+  driver:
+    name: pyogrio
+titik_obs_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/domain/titik_obs.geojson
+  driver:
+    name: pyogrio
+titik_batas_semarang:
+  data_type: GeoDataFrame
+  uri: ../data_static/semarang/batas/bnd_points.geojson
+  driver:
+    name: pyogrio
+fes2022b:
+  data_type: Dataset
+  uri: ../data_static/semarang/fes2022b/ocean_tide_20241025/*_fes2022.nc
+  driver:
+    name: dataset_xarray
+  metadata:
+    notes: atlas FES2022b dipotong bbox domain + 0,5 derajat, dibaca pyTMD
+cmems_zos_ref:
+  data_type: RasterDataset
+  uri: ../data_static/semarang/cmems/zos_harian_ref.nc
+  driver:
+    name: raster_xarray
+  metadata:
+    crs: 4326
+    notes: zos CMEMS harian periode acuan, rata-ratanya = MSL CMEMS
+kolam_semarang:
+  data_type: RasterDataset
+  uri: ../data_static/semarang/topobathy/kolam.tif
+  driver:
+    name: rasterio
+  metadata:
+    category: bathymetry
+    crs: 4326
+    unit: m+EGM2008
+    notes: 'kolam pelabuhan -7.5 m MSL. Sumber: Boskalis 2018-2020 keruk 7-12 m bawah LAT; LAT SMRG -0.491 m MSL (BIG)'
+  data_adapter:
+    rename:
+      kolam_semarang: elevtn

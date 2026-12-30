@@ -1,0 +1,19 @@
+# kalapasang_py: kode + setelan. Data, hasil run, model dasar dan exe gak ikut (repo publik).
+!*.bat
+!*.md
+!*.txt
+!.gitignore
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+EWS/
+website/
+base_model/
+sfincs_exe/
+data_static/
+
+.env
+*.env
+*credentials*
+.copernicusmarine*

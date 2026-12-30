@@ -1,0 +1,38 @@
+# Env EWS rob KALAPASANG. Versi inti disamain dengan env asemelehoy yang sudah teruji.
+#   conda env create -f environment.yml
+#   conda activate kalapasang
+name: kalapasang
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - jupyterlab
+  - ipykernel
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - dask
+  - netcdf4
+  - h5netcdf
+  - h5py
+  - geopandas>1.0
+  - shapely>=2.1
+  - pyproj
+  - pyogrio
+  - rasterio
+  - rioxarray
+  - matplotlib
+  - fsspec
+  - aiohttp
+  - requests
+  - pyyaml
+  - numba_celltree    # dibutuhkan xugrid untuk mask quadtree
+  - xugrid>=0.14
+  - pip:
+      - hydromt==1.4.1
+      - hydromt_sfincs==2.0.0
+      - pyTMD==3.1.0
+      - copernicusmarine==2.5.1
